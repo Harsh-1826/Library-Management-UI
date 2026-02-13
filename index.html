@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Library Management System</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f2f4f8;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .search {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      margin-bottom: 15px;
+      font-size: 16px;
+    }
+
+    .form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .form input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+    }
+
+    .form button {
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: none;
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .form button:hover {
+      background: #1e40af;
+    }
+
+    .book-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: white;
+      padding: 20px;
+      margin-bottom: 15px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+
+    .book-card h2 {
+      margin: 0;
+    }
+
+    .remove-btn {
+      background: #dc2626;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .remove-btn:hover {
+      background: #991b1b;
+    }
+
+    @media (max-width: 600px) {
+      .form {
+        flex-direction: column;
+      }
+
+      .book-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Library Management System</h1>
+
+    <input type="text" id="search" class="search" placeholder="Search books...">
+
+    <div class="form">
+      <input type="text" id="title" placeholder="Book Title">
+      <input type="text" id="author" placeholder="Author">
+      <button onclick="addBook()">Add Book</button>
+    </div>
+
+    <div id="bookList"></div>
+  </div>
+
+  <script>
+    let books = [
+      { id: 1, title: "The Great Gatsby", author: "F. Scott Fitzgerald" },
+      { id: 2, title: "To Kill a Mockingbird", author: "Harper Lee" }
+    ];
+
+    const bookList = document.getElementById("bookList");
+    const searchInput = document.getElementById("search");
+
+    function renderBooks() {
+      const searchText = searchInput.value.toLowerCase();
+      bookList.innerHTML = "";
+
+      const filtered = books.filter(book =>
+        book.title.toLowerCase().includes(searchText)
+      );
+
+      if (filtered.length === 0) {
+        bookList.innerHTML = "<p>No books found.</p>";
+        return;
+      }
+
+      filtered.forEach(book => {
+        const div = document.createElement("div");
+        div.className = "book-card";
+        div.innerHTML = `
+          <div>
+            <h2>${book.title}</h2>
+            <p>by ${book.author}</p>
+          </div>
+          <button class="remove-btn" onclick="removeBook(${book.id})">Remove</button>
+        `;
+        bookList.appendChild(div);
+      });
+    }
+
+    function addBook() {
+      const title = document.getElementById("title").value.trim();
+      const author = document.getElementById("author").value.trim();
+
+      if (!title || !author) return;
+
+      books.push({
+        id: Date.now(),
+        title: title,
+        author: author
+      });
+
+      document.getElementById("title").value = "";
+      document.getElementById("author").value = "";
+
+      renderBooks();
+    }
+
+    function removeBook(id) {
+      books = books.filter(book => book.id !== id);
+      renderBooks();
+    }
+
+    searchInput.addEventListener("input", renderBooks);
+
+    renderBooks();
+  </script>
+
+</body>
+</html>
